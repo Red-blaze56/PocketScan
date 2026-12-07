@@ -43,7 +43,7 @@ fun DocumentCard(name: String, pageCount: Int, date: String, modifier: Modifier 
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = " $pageCount ${if (pageCount==1) "page" else "pages"} · $date",
+                    text = "$pageCount ${if (pageCount==1) "page" else "pages"} · $date",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline,
                 )
