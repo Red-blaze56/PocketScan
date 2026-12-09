@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -33,9 +34,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pocketscan.R
+import com.example.pocketscan.scan.ScanResult
 import com.example.pocketscan.scan.rememberDocumentScanner
 import com.example.pocketscan.ui.theme.Navy
 import com.example.pocketscan.ui.theme.PocketScanTheme
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -44,14 +48,16 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(documents: List<DocumentItem>) {
+fun HomeScreen(documents: List<DocumentItem>, messages: Flow<String>, onScanned: (ScanResult) -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(messages) {
+        messages.collect { snackbarHostState.showSnackbar(it) }
+    }
+
     val startScan = rememberDocumentScanner(
-        onScanned = { result ->
-            val x = if (result.pageCount == 1) "1 page" else "${result.pageCount} pages."
-            scope.launch { snackbarHostState.showSnackbar("Scanned $x") }
-        },
+        onScanned = { result -> onScanned(result)},
         onError = { message -> scope.launch { snackbarHostState.showSnackbar(message = message) } }
     )
 
@@ -138,11 +144,19 @@ private fun EmptyState(modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
-    PocketScanTheme { HomeScreen(sampleDocuments) }
+    PocketScanTheme { HomeScreen(
+        documents=sampleDocuments,
+        messages = emptyFlow(),
+        onScanned = {}
+    ) }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenEmptyPreview() {
-    PocketScanTheme { HomeScreen(documents = emptyList()) }
+    PocketScanTheme { HomeScreen(
+        documents = emptyList(),
+        messages = emptyFlow(),
+        onScanned = {},
+    )}
 }

@@ -7,9 +7,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.pocketscan.ui.theme.PocketScanTheme
+import com.example.pocketscan.data.DocumentEntity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.collections.List
 
 data class DocumentItem(
@@ -28,6 +30,13 @@ val sampleDocuments = listOf<DocumentItem>(
     DocumentItem(6, "Cheat Codes", 8, "15 Oct 2020"),
     DocumentItem(7, "Coding Notes", 58, "5 Dec 2025"),
     DocumentItem(8, "PAN Card", 1, "31 March 2026")
+)
+
+fun DocumentEntity.toDocumentItem(): DocumentItem = DocumentItem(
+    id=id,
+    name = name,
+    pageCount = pageCount,
+    date= SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(createdAt)),
 )
 
 @Composable
